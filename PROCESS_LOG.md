@@ -9,3 +9,13 @@
 - Kept the `@AGENTS.md` import at the top of CLAUDE.md; no particular reason given. [AI suggestion → accepted]
 
 **End:** CLAUDE.md, the sketch-to-ui and process-logger skills, and PROCESS_LOG.md are in place, and both skills are active.
+
+## Day 4.2 | Deliver | Intake chat UI built
+
+**Start:** The project was set up with prompts and a playbook, but had no tested API connection and no app screens.
+
+- Tested the API with a temporary route, then deleted it, to make sure the setup works. [Me]
+- Kept the microphone button as a non-working placeholder, since I worry mic and speech-to-text are out of scope for now. [Me]
+- Built the intake UI before connecting it to the API, for easier debugging. [Me]
+
+**End:** The intake screen matches the sketch, and sent messages appear as right-aligned bubbles with the input at the bottom; send is not yet connected to the API.

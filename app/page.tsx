@@ -1,65 +1,136 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import styles from "./page.module.css";
+
+type Message = { role: "user" | "assistant"; text: string };
 
 export default function Home() {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [draft, setDraft] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Saved when the intake is complete, for the plan step to use
+  const [intakeConversation, setIntakeConversation] = useState<Message[] | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const started = messages.length > 0;
+  const done = intakeConversation !== null;
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [messages, loading, error]);
+
+  // Grow the input with its text; min and max height are set in the CSS
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [draft]);
+
+  async function send() {
+    const text = draft.trim();
+    if (!text || loading || done) return;
+    const next: Message[] = [...messages, { role: "user", text }];
+    setMessages(next);
+    setDraft("");
+    setError(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: next, today: new Date().toLocaleDateString("en-CA") }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      const ready = data.reply.includes("[READY_FOR_PLAN]");
+      const reply = data.reply.replace("[READY_FOR_PLAN]", "").trim();
+      const updated: Message[] = [...next, { role: "assistant", text: reply }];
+      setMessages(updated);
+      if (ready) setIntakeConversation(updated);
+    } catch (err) {
+      console.error(err);
+      setError("Couldn't get a reply. Please try sending again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className={started ? styles.chat : styles.screen}>
+      {!started && (
+        <header className={styles.header}>
+          <div className={styles.titleRow}>
+            <div className={styles.iconPlaceholder} aria-hidden="true" />
+            <h1 className={styles.title}>Design Planner</h1>
+          </div>
+          <p className={styles.instructions}>
+            Paste your project brief to get started. I’ll ask a few questions, then build your plan.
           </p>
+        </header>
+      )}
+
+      {started && (
+        <header className={styles.chatHeader}>
+          <div className={styles.chatIconPlaceholder} aria-hidden="true" />
+          <h1 className={styles.chatTitle}>Design Planner</h1>
+        </header>
+      )}
+
+      {started && (
+        <div className={styles.messages}>
+          {messages.map((message, i) => (
+            <div
+              key={i}
+              className={message.role === "user" ? styles.userMessage : styles.assistantMessage}
+            >
+              {message.text}
+            </div>
+          ))}
+          {loading && <div className={styles.assistantMessage}>...</div>}
+          {error && <div className={styles.assistantMessage}>{error}</div>}
+          <div ref={endRef} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      )}
+
+      <div className={`${styles.inputBar} ${started ? styles.inputBarDocked : ""}`}>
+        <textarea
+          ref={inputRef}
+          className={styles.input}
+          rows={3}
+          placeholder={started ? "Reply..." : "Type your project brief here..."}
+          aria-label="Project brief"
+          value={draft}
+          disabled={done}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter sends; Shift+Enter adds a new line
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              send();
+            }
+          }}
+        />
+        <div className={styles.inputActions}>
+          {/* Placeholder only: does nothing yet */}
+          <button type="button" className={styles.micButton} aria-label="Microphone">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0" />
+              <path d="M12 18v3M8 21h8" />
+            </svg>
+          </button>
+          <button type="button" className={styles.sendButton} aria-label="Send" onClick={send} disabled={done}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M12 19V5M6 11l6-6 6 6" />
+            </svg>
+          </button>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
