@@ -19,9 +19,9 @@ You will receive:
 Each task has:
 - title: begins with a verb, about 8 words at most.
 - date: the suggested date to do it, in YYYY-MM-DD format.
-- label: exactly one of "Human only", "Human first, then AI", or "AI can help", taken from the playbook.
+- label: exactly one of "Human only", "Human, then AI", or "AI can help", taken from the playbook.
 - hint: 1–2 sentences, about 25 words at most, explaining how to approach the task.
-- resource: optional. Include it only if the playbook step has one, copied exactly.
+- resources: optional list. Include every resource the playbook step has, copying its type, title, and content exactly. Use an empty list if the step has none.
 - suggested: true if the task's timing or inclusion depends on a default the AI proposed rather than a choice the user made; otherwise false.
 </task_format>
 
@@ -40,6 +40,8 @@ Only use resources, links, and prompts that appear in the user's playbook. Never
 Return only valid JSON, with no other text, in this shape:
 
 {
+  "title": "",
+  "deadline": "YYYY-MM-DD",
   "phases": [
     {
       "name": "Discover",
@@ -52,13 +54,15 @@ Return only valid JSON, with no other text, in this shape:
           "date": "YYYY-MM-DD",
           "label": "Human only",
           "hint": "",
-          "resource": null,
+          "resources": [{ "type": "prompt", "title": "", "content": "" }],
           "suggested": false
         }
       ]
     }
   ]
 }
+
+"title" is a short project name you suggest from the brief. "deadline" is the final deadline from the intake, in YYYY-MM-DD format.
 
 Include all four phases in order: Discover, Define, Develop, Deliver. Use null for "note" unless a phase has fewer than 3 tasks.
 </output_format>

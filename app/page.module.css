@@ -1,184 +1,178 @@
-/* Low-fidelity styles for the intake start screen.
+/* Low-fidelity styles for the home screen.
    All visual values live here so a design system can replace them later. */
 
-.screen {
+.page {
   --line: #000000;
   --surface: #ffffff;
   --line-width: 1px;
   --radius: 8px;
-  --font-title: 32px;
-  --font-body: 16px;
-  --input-line-height: 24px;
-  --column-width: 680px;
-  --disabled-opacity: 0.4;
+  --hatch-opacity: 0.4; /* faded black reads as gray */
+  --sidebar-width: 220px;
 
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  /* Puts the title about 40% of the way down the page */
-  padding: calc(40vh - 20px) 16px 64px;
   background: var(--surface);
   color: var(--line);
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* After the first message: messages scroll, input stays at the bottom */
-.chat {
-  composes: screen;
-  justify-content: flex-start;
-  height: 100dvh;
-  min-height: 0;
-  padding-top: 16px;
-  padding-bottom: 32px;
-}
-
-/* Small header in the top-left corner of the conversation view */
-.chatHeader {
-  align-self: stretch;
+/* Top bar */
+.topBar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  justify-content: space-between;
+  padding: 16px 24px;
 }
 
-.chatIconPlaceholder {
-  width: 20px;
-  height: 20px;
-  border: var(--line-width) solid var(--line);
-}
-
-.chatTitle {
-  margin: 0;
-  font-size: var(--font-body);
-  font-weight: normal;
-}
-
-.messages {
-  flex: 1;
-  width: 100%;
-  max-width: var(--column-width);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.userMessage {
-  align-self: flex-end;
-  max-width: 75%;
-  padding: 8px 12px;
-  border: var(--line-width) solid var(--line);
-  border-radius: var(--radius);
-  font-size: var(--font-body);
-  white-space: pre-wrap;
-}
-
-.assistantMessage {
-  align-self: flex-start;
-  max-width: 75%;
-  font-size: var(--font-body);
-  white-space: pre-wrap;
-}
-
-.inputBar.inputBarDocked {
-  margin-top: 16px;
-}
-
-.header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  text-align: center;
-}
-
-.titleRow {
+.logo {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  color: inherit;
+  font-size: 20px;
+  text-decoration: none;
 }
 
 .iconPlaceholder {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border: var(--line-width) solid var(--line);
 }
 
-.title {
-  margin: 0;
-  font-size: var(--font-title);
-  font-weight: normal;
+.userPill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  border: var(--line-width) solid var(--line);
+  border-radius: 999px;
+  font-size: 16px;
 }
 
-.instructions {
-  margin: 0;
-  font-size: var(--font-body);
+.body {
+  flex: 1;
+  display: flex;
 }
 
-.inputBar {
-  width: 100%;
-  max-width: var(--column-width);
-  margin-top: 16px;
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-width);
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 8px 8px 16px;
-  border: var(--line-width) solid var(--line);
-  border-radius: var(--radius);
+  padding: 8px 16px 24px 24px;
 }
 
-.input {
-  width: 100%;
-  border: none;
-  outline: none;
-  resize: none;
-  background: transparent;
-  color: var(--line);
-  font: inherit;
-  font-size: var(--font-body);
-  line-height: var(--input-line-height);
-  /* Starts at 3 lines, grows with the text, scrolls after 10 */
-  min-height: calc(3 * var(--input-line-height));
-  max-height: calc(10 * var(--input-line-height));
-  overflow-y: auto;
-}
-
-.input::placeholder {
-  color: var(--line);
-}
-
-.inputActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.micButton,
-.sendButton {
+.newButton {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  background: var(--surface);
-  color: var(--line);
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 18px 16px;
+  border: var(--line-width) solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  color: inherit;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: var(--line-width) solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.micButton {
-  border: none;
+.navItemSelected {
+  border-color: var(--line);
 }
 
-.sendButton {
+/* Main area */
+.main {
+  flex: 1;
+  padding: 32px 40px;
+  border-top: var(--line-width) solid var(--line);
+  border-left: var(--line-width) solid var(--line);
+  border-top-left-radius: 16px;
+}
+
+.heading {
+  margin: 0 0 32px;
+  font-size: 32px;
+  font-weight: normal;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
   border: var(--line-width) solid var(--line);
+  border-radius: 4px;
 }
 
-/* Disabled after the intake is complete: faded black reads as gray */
-.input:disabled,
-.sendButton:disabled {
-  opacity: var(--disabled-opacity);
-  cursor: default;
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 180px;
+  padding: 24px;
+  border-bottom: var(--line-width) solid var(--line);
+}
+
+.cardName {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 15px;
+}
+
+/* Small double diamond on each card */
+.miniDiamond {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+}
+
+.miniTriangle {
+  stroke: var(--line);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.miniHatch {
+  stroke: var(--line);
+  stroke-opacity: var(--hatch-opacity);
+  stroke-width: 3;
+}
+
+/* Small screens: sidebar moves above the projects */
+@media (max-width: 800px) {
+  .body {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: auto;
+    padding: 8px 16px 16px;
+  }
+
+  .main {
+    padding: 24px 16px;
+  }
 }

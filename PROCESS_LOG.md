@@ -19,3 +19,13 @@
 - Built the intake UI before connecting it to the API, for easier debugging. [Me]
 
 **End:** The intake screen matches the sketch, and sent messages appear as right-aligned bubbles with the input at the bottom; send is not yet connected to the API.
+
+## Day 4.3 | Deliver | Plan tracker built
+
+**Start:** The intake chat had no API connection, and there was no plan tracker.
+
+- Gave playbook resources a type, title, and content, so each displays differently: links as hyperlinks, prompts in a copyable box. [Me]
+- Made locked phases fully interactive, so learners see what is ahead to support self-regulation and planning. [Me]
+- Built the tracker on sample data first, to test and debug before adding plan generation. [Me]
+
+**End:** The intake chat calls the API, and the tracker at /plan/sample runs on sample data saved per project.

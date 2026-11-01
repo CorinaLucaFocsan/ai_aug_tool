@@ -1,0 +1,221 @@
+/* Low-fidelity styles for the intake start screen.
+   All visual values live here so a design system can replace them later. */
+
+.screen {
+  --line: #000000;
+  --surface: #ffffff;
+  --line-width: 1px;
+  --radius: 8px;
+  --font-title: 32px;
+  --font-body: 16px;
+  --input-line-height: 24px;
+  --column-width: 680px;
+  --disabled-opacity: 0.4;
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  /* Puts the title about 40% of the way down the page */
+  padding: calc(40vh - 20px) 16px 64px;
+  background: var(--surface);
+  color: var(--line);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* After the first message: messages scroll, input stays at the bottom */
+.chat {
+  composes: screen;
+  justify-content: flex-start;
+  height: 100dvh;
+  min-height: 0;
+  padding-top: 16px;
+  padding-bottom: 32px;
+}
+
+/* Small header in the top-left corner of the conversation view */
+.chatHeader {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* Back arrow in the top-left corner of the start screen, same spot as on the tracker */
+.backLink {
+  position: absolute;
+  top: 40px;
+  left: 48px;
+  display: flex;
+  padding: 4px;
+  color: var(--line);
+}
+
+@media (max-width: 800px) {
+  .backLink {
+    top: 16px;
+    left: 16px;
+  }
+}
+
+.homeLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.chatIconPlaceholder {
+  width: 20px;
+  height: 20px;
+  border: var(--line-width) solid var(--line);
+}
+
+.chatTitle {
+  margin: 0;
+  font-size: var(--font-body);
+  font-weight: normal;
+}
+
+.messages {
+  flex: 1;
+  width: 100%;
+  max-width: var(--column-width);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.userMessage {
+  align-self: flex-end;
+  max-width: 75%;
+  padding: 8px 12px;
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--font-body);
+  white-space: pre-wrap;
+}
+
+.assistantMessage {
+  align-self: flex-start;
+  max-width: 75%;
+  font-size: var(--font-body);
+  white-space: pre-wrap;
+}
+
+.retryButton {
+  display: block;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--line);
+  font: inherit;
+  cursor: pointer;
+}
+
+.inputBar.inputBarDocked {
+  margin-top: 16px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.iconPlaceholder {
+  width: 32px;
+  height: 32px;
+  border: var(--line-width) solid var(--line);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-title);
+  font-weight: normal;
+}
+
+.instructions {
+  margin: 0;
+  font-size: var(--font-body);
+}
+
+.inputBar {
+  width: 100%;
+  max-width: var(--column-width);
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 8px 8px 16px;
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius);
+}
+
+.input {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--line);
+  font: inherit;
+  font-size: var(--font-body);
+  line-height: var(--input-line-height);
+  /* Starts at 3 lines, grows with the text, scrolls after 10 */
+  min-height: calc(3 * var(--input-line-height));
+  max-height: calc(10 * var(--input-line-height));
+  overflow-y: auto;
+}
+
+.input::placeholder {
+  color: var(--line);
+}
+
+.inputActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.micButton,
+.sendButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: var(--surface);
+  color: var(--line);
+  cursor: pointer;
+}
+
+.micButton {
+  border: none;
+}
+
+.sendButton {
+  border: var(--line-width) solid var(--line);
+}
+
+/* Disabled after the intake is complete: faded black reads as gray */
+.input:disabled,
+.sendButton:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}
