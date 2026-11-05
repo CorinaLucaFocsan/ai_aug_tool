@@ -1,13 +1,10 @@
-/* Low-fidelity styles for the intake start screen.
-   All visual values live here so a design system can replace them later. */
+/* Styles for the intake chat. Colors, fonts and shadows come from app/theme.css. */
 
 .screen {
-  --line: #000000;
-  --surface: #ffffff;
   --line-width: 1px;
-  --radius: 8px;
-  --font-title: 32px;
-  --font-body: 16px;
+  --radius: 12px;
+  --font-size-title: 32px;
+  --font-size-body: 16px;
   --input-line-height: 24px;
   --column-width: 680px;
   --disabled-opacity: 0.4;
@@ -19,9 +16,9 @@
   justify-content: flex-start;
   /* Puts the title about 40% of the way down the page */
   padding: calc(40vh - 20px) 16px 64px;
-  background: var(--surface);
-  color: var(--line);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
 }
 
 /* After the first message: messages scroll, input stays at the bottom */
@@ -50,7 +47,7 @@
   left: 48px;
   display: flex;
   padding: 4px;
-  color: var(--line);
+  color: var(--color-text);
 }
 
 @media (max-width: 800px) {
@@ -68,16 +65,11 @@
   text-decoration: none;
 }
 
-.chatIconPlaceholder {
-  width: 20px;
-  height: 20px;
-  border: var(--line-width) solid var(--line);
-}
-
 .chatTitle {
   margin: 0;
-  font-size: var(--font-body);
-  font-weight: normal;
+  font-family: var(--font-title);
+  font-size: var(--font-size-body);
+  font-weight: 400;
 }
 
 .messages {
@@ -88,34 +80,102 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  /* Room for the bubble shadow on the right */
+  padding-right: 4px;
 }
 
 .userMessage {
   align-self: flex-end;
   max-width: 75%;
-  padding: 8px 12px;
-  border: var(--line-width) solid var(--line);
+  margin-bottom: 4px;
+  padding: 8px 14px;
   border-radius: var(--radius);
-  font-size: var(--font-body);
+  background: var(--color-bubble);
+  box-shadow: var(--shadow-bubble);
+  color: var(--color-on-bubble);
+  font-size: var(--font-size-body);
+  line-height: 1.5;
   white-space: pre-wrap;
 }
 
 .assistantMessage {
   align-self: flex-start;
   max-width: 75%;
-  font-size: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: 1.6;
   white-space: pre-wrap;
+}
+
+/* The AI's question, shown as the bold last sentence */
+.question {
+  font-weight: 700;
+}
+
+/* Loading indicator: three dots rising and fading one after another */
+.loadingDots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+}
+
+.loadingDots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text);
+  animation: dotWave 1.2s ease-in-out infinite;
+}
+
+.loadingDots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loadingDots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dotWave {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 0.6;
+  }
+}
+
+/* Reduce motion: the dots fade in and out without moving */
+@media (prefers-reduced-motion: reduce) {
+  .loadingDots span {
+    animation-name: dotFade;
+  }
+}
+
+@keyframes dotFade {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.3;
+  }
 }
 
 .retryButton {
   display: block;
   margin-top: 8px;
-  padding: 6px 12px;
-  border: var(--line-width) solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--line);
+  padding: 6px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -137,21 +197,17 @@
   gap: 12px;
 }
 
-.iconPlaceholder {
-  width: 32px;
-  height: 32px;
-  border: var(--line-width) solid var(--line);
-}
-
 .title {
   margin: 0;
-  font-size: var(--font-title);
-  font-weight: normal;
+  font-family: var(--font-title);
+  font-size: var(--font-size-title);
+  font-weight: 400;
 }
 
 .instructions {
   margin: 0;
-  font-size: var(--font-body);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
 }
 
 .inputBar {
@@ -162,8 +218,9 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 8px 8px 16px;
-  border: var(--line-width) solid var(--line);
+  border: var(--line-width) solid var(--color-primary);
   border-radius: var(--radius);
+  background: var(--color-surface);
 }
 
 .input {
@@ -172,9 +229,9 @@
   outline: none;
   resize: none;
   background: transparent;
-  color: var(--line);
+  color: var(--color-text);
   font: inherit;
-  font-size: var(--font-body);
+  font-size: var(--font-size-body);
   line-height: var(--input-line-height);
   /* Starts at 3 lines, grows with the text, scrolls after 10 */
   min-height: calc(3 * var(--input-line-height));
@@ -183,12 +240,13 @@
 }
 
 .input::placeholder {
-  color: var(--line);
+  color: var(--color-text-secondary);
 }
 
 .inputActions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 8px;
 }
 
@@ -197,23 +255,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  background: var(--surface);
-  color: var(--line);
+  border: none;
+  border-radius: 8px;
   cursor: pointer;
 }
 
 .micButton {
-  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
 }
 
 .sendButton {
-  border: var(--line-width) solid var(--line);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
-/* Disabled after the intake is complete: faded black reads as gray */
+/* Disabled after the intake is complete */
 .input:disabled,
 .sendButton:disabled {
   opacity: var(--disabled-opacity);

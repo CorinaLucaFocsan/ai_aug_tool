@@ -1,13 +1,14 @@
 import Link from "next/link";
 import styles from "./page.module.css";
 import MiniDiamond from "./MiniDiamond";
-import { ClockIcon, HomeIcon, PlusIcon, StarIcon, TrashIcon, UserIcon } from "./plan/icons";
+import Puff from "./Puff";
+import { ClockIcon, HomeIcon, PlusIcon, StarIcon, TrashIcon } from "./plan/icons";
 
-// Placeholder projects; unlocked is the index of the furthest unlocked phase
+// Placeholder projects; unlocked is the index of the current phase, progress is its share of tasks done
 const PROJECTS = [
-  { id: "project-1", name: "Project 1", unlocked: 3 },
-  { id: "project-2", name: "Project 2", unlocked: 1 },
-  { id: "project-3", name: "Project 3", unlocked: 2 },
+  { id: "project-1", name: "Hinge Redesign", unlocked: 3, progress: 0.7 },
+  { id: "project-2", name: "Learning Management System", unlocked: 0, progress: 0 },
+  { id: "project-3", name: "AI Project Planner", unlocked: 2, progress: 0.4 },
 ];
 
 export default function Home() {
@@ -15,13 +16,19 @@ export default function Home() {
     <div className={styles.page}>
       <header className={styles.topBar}>
         <Link href="/" className={styles.logo}>
-          <div className={styles.iconPlaceholder} aria-hidden="true" />
+          <Puff size={30} />
           Design Planner
         </Link>
         {/* Placeholder only: there are no accounts yet */}
         <div className={styles.userPill}>
-          User Name
-          <UserIcon size={22} />
+          Corina Luca Focsan
+          <svg className={styles.avatar} width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="15.4" className={styles.avatarCircle} />
+            <path
+              d="M16 22.5C10.5 19 8.5 16 8.5 13.6 8.5 11.5 10.1 10 12 10c1.6 0 3.1 1 4 2.4.9-1.4 2.4-2.4 4-2.4 1.9 0 3.5 1.5 3.5 3.6 0 2.4-2 5.4-7.5 8.9z"
+              className={styles.avatarHeart}
+            />
+          </svg>
         </div>
       </header>
 
@@ -56,7 +63,7 @@ export default function Home() {
             {PROJECTS.map((project) => (
               <li key={project.id} className={styles.card}>
                 <div className={styles.preview}>
-                  <MiniDiamond id={project.id} unlocked={project.unlocked} />
+                  <MiniDiamond id={project.id} unlocked={project.unlocked} progress={project.progress} />
                 </div>
                 <p className={styles.cardName}>{project.name}</p>
               </li>

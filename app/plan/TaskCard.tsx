@@ -3,6 +3,7 @@ import styles from "./plan.module.css";
 import type { TrackerTask } from "./types";
 import { CheckIcon, CloseIcon, CopyIcon, ExternalLinkIcon } from "./icons";
 import { formatDate } from "./dates";
+import { tagClassName } from "./tags";
 
 type Props = { task: TrackerTask; onClose: () => void };
 
@@ -38,7 +39,7 @@ export default function TaskCard({ task, onClose }: Props) {
       }}
     >
       <div className={styles.cardTop}>
-        <span className={styles.chip}>{task.label}</span>
+        <span className={tagClassName(task.label)}>{task.label}</span>
         {task.date && <span className={styles.muted}>{formatDate(task.date)}</span>}
         <button
           type="button"

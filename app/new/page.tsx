@@ -6,8 +6,30 @@ import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
 import { planKey, trackerKey } from "../plan/types";
 import { ArrowLeftIcon } from "../plan/icons";
+import Puff from "../Puff";
 
 type Message = { role: "user" | "assistant"; text: string };
+
+// Splits off the last sentence when it's a question, so it can be shown in bold
+function splitQuestion(text: string): [string, string] {
+  const trimmed = text.trimEnd();
+  if (!trimmed.endsWith("?")) return [trimmed, ""];
+  const boundary = /[.!?\n]\s+/g;
+  let cut = 0;
+  for (let m = boundary.exec(trimmed); m; m = boundary.exec(trimmed)) cut = m.index + m[0].length;
+  return [trimmed.slice(0, cut), trimmed.slice(cut)];
+}
+
+// Three dots in a wave; announced to screen readers by its label
+function LoadingDots({ label }: { label: string }) {
+  return (
+    <div className={`${styles.assistantMessage} ${styles.loadingDots}`} role="status" aria-label={label}>
+      <span />
+      <span />
+      <span />
+    </div>
+  );
+}
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -102,7 +124,7 @@ export default function Home() {
       {!started && (
         <header className={styles.header}>
           <div className={styles.titleRow}>
-            <div className={styles.iconPlaceholder} aria-hidden="true" />
+            <Puff size={40} />
             <h1 className={styles.title}>Design Planner</h1>
           </div>
           <p className={styles.instructions}>
@@ -114,7 +136,7 @@ export default function Home() {
       {started && (
         <header className={styles.chatHeader}>
           <Link href="/" className={styles.homeLink}>
-            <div className={styles.chatIconPlaceholder} aria-hidden="true" />
+            <Puff size={28} />
             <h1 className={styles.chatTitle}>Design Planner</h1>
           </Link>
         </header>
@@ -122,15 +144,24 @@ export default function Home() {
 
       {started && (
         <div className={styles.messages}>
-          {messages.map((message, i) => (
-            <div
-              key={i}
-              className={message.role === "user" ? styles.userMessage : styles.assistantMessage}
-            >
-              {message.text}
-            </div>
-          ))}
-          {(loading || planStatus === "creating") && <div className={styles.assistantMessage}>...</div>}
+          {messages.map((message, i) => {
+            if (message.role === "user") {
+              return (
+                <div key={i} className={styles.userMessage}>
+                  {message.text}
+                </div>
+              );
+            }
+            const [rest, question] = splitQuestion(message.text);
+            return (
+              <div key={i} className={styles.assistantMessage}>
+                {rest}
+                {question && <strong className={styles.question}>{question}</strong>}
+              </div>
+            );
+          })}
+          {loading && <LoadingDots label="Loading" />}
+          {planStatus === "creating" && <LoadingDots label="Creating your plan" />}
           {error && <div className={styles.assistantMessage}>{error}</div>}
           {planStatus === "failed" && (
             <div className={styles.assistantMessage}>

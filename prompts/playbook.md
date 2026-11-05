@@ -17,10 +17,10 @@ How to read this file:
 ### Brainstorm products with usability issues
 - Label: Human, then AI
 - When it fits: redesigning an existing product
-- Hint: Spend 15 minutes listing products you use and their issues. Keep usability problems; skip pricing or technical ones.
+- Hint: Spend 15 minutes listing products you use and their issues. Keep usability problems; skip pricing or technical ones. After you come up with your own ideas, you can also try the following prompt to see what AI surfaces.
 - Resource:
   - Type: prompt
-  - Title: AI brainstorm from your links
+  - Title: Optional AI brainstorm
   - Content: Here are links I collected to forums and subreddits where people complain about apps and websites: [PASTE LINKS]. Using only these sources, help me find direct usability complaints. Do not search for or cite any other sources. Also, ask me relevant questions to help expand my search. Ask me questions one at a time so we have a conversation.
 
 ### Pick the most impactful idea
@@ -38,18 +38,24 @@ How to read this file:
 - Hint: Collect complaint links yourself; AI only scrapes and codes them. Skim the data first, then check AI's themes against your notes.
 - Resource: Sources to search manually: app store reviews, Reddit threads, other forums, Capterra, Trustpilot. Never ask AI to find sources itself; in Project 1 this led to a fabricated source.
 
-### Plan and run user interviews
+### Plan user interviews
 - Label: Human, then AI
 - When it fits: redesigning an existing product
-- Hint: Interview 2–3 peers, or use AI synthetic users (they can be stereotypical). Draft 5 questions; follow the class flow for AI interviewers.
-- Resource:
-  - Type: prompt
-  - Title: Synthetic personas from your sources
-  - Content: You are a professional UX Research Lead. Using only the sources I provide below, identify complaints that people have about [PRODUCT]. Do not search for or cite any other sources. Based on these complaints, create a set of personas we can use to improve [PRODUCT]. Sources: [PASTE LINKS]
+- Hint: Draft 5 questions yourself first, then use AI to shape them into a 30-minute script. Book 2–3 real people now.
 - Resource:
   - Type: prompt
   - Title: Interview script
-  - Content: You are an expert user researcher. Generate a user research interview script for [PRODUCT] users. I want the interview to be about 30 minutes long. Make sure to include questions where people describe their use and interactions with the software using grounded examples. Use these sources: https://www.nngroup.com/articles/user-interviews/ https://ixdf.org/literature/article/how-to-conduct-user-interviews
+  - Content: You are an expert user researcher. Generate a user research interview script for [PRODUCT] users. I want the interview to be about 30 minutes long. Build it around the questions I drafted below, and keep my wording where it works. Make sure to include questions where people describe their use and interactions with the software using grounded examples. Use these sources: https://www.nngroup.com/articles/user-interviews/ https://ixdf.org/literature/article/how-to-conduct-user-interviews
+    My questions: [PASTE YOUR QUESTIONS]
+
+### Conduct user interviews
+- Label: Human only
+- When it fits: redesigning an existing product
+- Hint: Interview 2–3 real users of [PRODUCT]. Ask for specific recent examples, and take notes or record with their permission.
+- Resource:
+  - Type: link
+  - Title: User Interviews 101
+  - Content: https://www.nngroup.com/articles/user-interviews/
 
 ---
 
@@ -193,6 +199,11 @@ How to read this file:
 - Label: Human only
 - When it fits: any project with a critique session
 - Hint: Pick the top 3 things you want feedback on. Note the critique, turn it into an iteration plan, then iterate.
+
+### Get a desk critique
+- Label: Human only
+- When it fits: any project with instructor or TA feedback
+- Hint: Book a desk crit with your instructor or TA. Bring your prototype and 2–3 specific questions, and note their feedback.
 
 ### Record your prototype and process videos
 - Label: Human only

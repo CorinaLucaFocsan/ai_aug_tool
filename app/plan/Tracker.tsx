@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "./plan.module.css";
 import DoubleDiamond from "./DoubleDiamond";
 import TaskCard from "./TaskCard";
+import Confetti from "./Confetti";
 import { daysLeftText, formatDate } from "./dates";
 import { samplePlan } from "./samplePlan";
+import { tagClassName } from "./tags";
+import Puff from "../Puff";
 import { PHASES, planKey, trackerKey } from "./types";
 import type { Plan, TrackerState, TrackerTask } from "./types";
-import { ArrowLeftIcon, CheckIcon, EyeIcon, EyeOffIcon, PencilIcon, PlusIcon, TrashIcon } from "./icons";
+import { ArrowLeftIcon, CheckIcon, EyeIcon, EyeOffIcon, LockIcon, PencilIcon, PlusIcon, TrashIcon } from "./icons";
 
 function fromPlan(plan: Plan): TrackerState {
   return {
@@ -35,6 +38,18 @@ function fromPlan(plan: Plan): TrackerState {
   };
 }
 
+// Text field that wraps and grows to fit its text instead of cutting it off
+function GrowingTextarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [props.value]);
+  return <textarea ref={ref} rows={1} {...props} />;
+}
+
 // Saved tracker state wins; otherwise start fresh from the saved plan
 function loadTracker(projectId: string): TrackerState | null {
   try {
@@ -57,6 +72,11 @@ export default function Tracker({ projectId }: { projectId: string }) {
   const [titleDraft, setTitleDraft] = useState("");
   // Id of a just-added task whose title field should get focus
   const newTaskIdRef = useRef<string | null>(null);
+  // Id of the just-added task still being filled in, shown with its own fields
+  const [draftTaskId, setDraftTaskId] = useState<string | null>(null);
+  // True right after the last Deliver task is checked, while the confetti plays
+  const [celebrating, setCelebrating] = useState(false);
+  const endCelebration = useCallback(() => setCelebrating(false), []);
 
   useEffect(() => {
     if (!tracker) return;
@@ -70,7 +90,7 @@ export default function Tracker({ projectId }: { projectId: string }) {
   useEffect(() => {
     const id = newTaskIdRef.current;
     if (!id) return;
-    const input = document.querySelector<HTMLInputElement>(`[data-task-title="${id}"]`);
+    const input = document.querySelector<HTMLTextAreaElement>(`[data-task-title="${id}"]`);
     if (input) {
       input.focus();
       input.select();
@@ -104,6 +124,12 @@ export default function Tracker({ projectId }: { projectId: string }) {
   const phase = tracker.phases[viewing];
   const visibleTasks = hideCompleted ? phase.tasks.filter((t) => !t.checked) : phase.tasks;
   const allChecked = phase.tasks.every((t) => t.checked);
+  // Locked phases can be previewed and edited, but not checked off
+  const locked = viewing > unlocked;
+  const counts = tracker.phases.map((ph) => ({
+    done: ph.tasks.filter((t) => t.checked).length,
+    total: ph.tasks.length,
+  }));
   const openTask = editing ? undefined : phase.tasks.find((t) => t.id === openTaskId);
 
   function updateTasks(change: (tasks: TrackerTask[]) => TrackerTask[]) {
@@ -119,17 +145,35 @@ export default function Tracker({ projectId }: { projectId: string }) {
     updateTasks((tasks) => tasks.map((t) => (t.id === id ? { ...t, ...fields } : t)));
   }
 
-  // Adds a blank task and opens it for editing, title selected and ready to type over
+  // Saves the new task as a normal task, or removes it if its title is empty or discard is set
+  function closeDraft(id: string, discard = false) {
+    setTracker((t) =>
+      t && {
+        ...t,
+        phases: t.phases.map((ph) => ({
+          ...ph,
+          tasks: ph.tasks.flatMap((task) => {
+            if (task.id !== id) return [task];
+            const title = task.title.trim();
+            return discard || !title ? [] : [{ ...task, title }];
+          }),
+        })),
+      }
+    );
+    setDraftTaskId((d) => (d === id ? null : d));
+  }
+
+  // Adds a blank task at the end with its own title and description fields, title focused
   function addTask() {
+    if (draftTaskId) closeDraft(draftTaskId);
     const id = `added-${Date.now()}`;
     newTaskIdRef.current = id;
-    setEditing(true);
-    setHideCompleted(false);
+    setDraftTaskId(id);
     updateTasks((tasks) => [
       ...tasks,
       {
         id,
-        title: "New task",
+        title: "",
         date: "",
         label: "Added by you",
         hint: "",
@@ -157,9 +201,14 @@ export default function Tracker({ projectId }: { projectId: string }) {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <Link href="/" className={styles.iconButton} aria-label="Back to home">
-          <ArrowLeftIcon size={24} />
-        </Link>
+        <div className={styles.topRow}>
+          <Link href="/" className={styles.iconButton} aria-label="Back to home">
+            <ArrowLeftIcon size={24} />
+          </Link>
+          <Link href="/" className={styles.puffLink}>
+            <Puff size={36} label="Design Planner home" />
+          </Link>
+        </div>
 
         {editingTitle ? (
           <input
@@ -191,10 +240,17 @@ export default function Tracker({ projectId }: { projectId: string }) {
             </button>
           </h1>
         )}
-        <p className={styles.daysLeft}>{daysLeftText(tracker.deadline)}</p>
+        <p className={styles.daysLeft}>
+          {daysLeftText(tracker.deadline)}
+          {/* Always on track for now; yellow and red states come later */}
+          <span className={styles.status}>
+            <span className={styles.statusDot} aria-hidden="true" />
+            On track
+          </span>
+        </p>
 
         <div className={styles.diagram}>
-          <DoubleDiamond unlocked={unlocked} viewing={viewing} onSelect={selectPhase} />
+          <DoubleDiamond unlocked={unlocked} viewing={viewing} counts={counts} onSelect={selectPhase} />
         </div>
       </main>
 
@@ -221,6 +277,13 @@ export default function Tracker({ projectId }: { projectId: string }) {
           </button>
         </div>
 
+        {locked && (
+          <p className={styles.lockedNote}>
+            <LockIcon size={14} />
+            Finish {PHASES[viewing - 1]} to check off these tasks.
+          </p>
+        )}
+
         {phase.tasks.length === 0 ? (
           <p className={styles.emptyText}>No tasks in this phase yet.</p>
         ) : visibleTasks.length === 0 ? (
@@ -228,23 +291,77 @@ export default function Tracker({ projectId }: { projectId: string }) {
         ) : (
           <ul className={styles.taskList}>
             {visibleTasks.map((task) => (
-              <li key={task.id} className={styles.taskRow}>
-                <input
-                  type="checkbox"
-                  className={styles.checkbox}
-                  checked={task.checked}
-                  aria-label={`Mark "${task.title}" complete`}
-                  onChange={() => updateTask(task.id, { checked: !task.checked })}
-                />
-                {editing ? (
+              <li
+                key={task.id}
+                className={styles.taskRow}
+                onBlur={(e) => {
+                  // Leaving the new task (clicking anywhere outside it) saves it
+                  if (task.id === draftTaskId && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    closeDraft(task.id);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (task.id === draftTaskId && e.key === "Escape") closeDraft(task.id, true);
+                }}
+              >
+                <span className={styles.checkboxWrap}>
+                  <input
+                    type="checkbox"
+                    className={styles.checkbox}
+                    checked={task.checked}
+                    disabled={locked}
+                    aria-label={`Mark "${task.title}" complete`}
+                    onChange={() => {
+                      updateTask(task.id, { checked: !task.checked });
+                      // Checking the last open task in Deliver completes the project
+                      const completes =
+                        !task.checked &&
+                        viewing === PHASES.length - 1 &&
+                        unlocked === PHASES.length - 1 &&
+                        phase.tasks.every((t) => t.checked || t.id === task.id);
+                      if (completes) setCelebrating(true);
+                    }}
+                  />
+                  <CheckIcon size={14} />
+                </span>
+                {task.id === draftTaskId ? (
+                  <div className={styles.taskEdit}>
+                    <GrowingTextarea
+                      className={styles.editTitle}
+                      aria-label="Task title"
+                      placeholder="Task title"
+                      data-task-title={task.id}
+                      value={task.title}
+                      onChange={(e) => updateTask(task.id, { title: e.target.value })}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                          e.preventDefault();
+                          closeDraft(task.id);
+                        }
+                      }}
+                    />
+                    <textarea
+                      className={styles.editHint}
+                      aria-label="Task description"
+                      placeholder="Description (optional)"
+                      rows={2}
+                      value={task.hint}
+                      onChange={(e) => updateTask(task.id, { hint: e.target.value })}
+                    />
+                  </div>
+                ) : editing ? (
                   <>
                     <div className={styles.taskEdit}>
-                      <input
+                      <GrowingTextarea
                         className={styles.editTitle}
                         aria-label="Task title"
                         data-task-title={task.id}
                         value={task.title}
                         onChange={(e) => updateTask(task.id, { title: e.target.value })}
+                        onKeyDown={(e) => {
+                          // Titles stay one line of text; Enter doesn't add a line break
+                          if (e.key === "Enter") e.preventDefault();
+                        }}
                       />
                       <textarea
                         className={styles.editHint}
@@ -267,8 +384,8 @@ export default function Tracker({ projectId }: { projectId: string }) {
                   <button type="button" className={styles.taskButton} onClick={() => setOpenTaskId(task.id)}>
                     <span className={task.checked ? styles.taskTitleDone : styles.taskTitle}>{task.title}</span>
                     <span className={styles.taskMeta}>
-                      {task.label}
-                      {task.date && ` · ${formatDate(task.date)}`}
+                      <span className={tagClassName(task.label)}>{task.label}</span>
+                      {task.date && <span className={styles.muted}>{formatDate(task.date)}</span>}
                     </span>
                   </button>
                 )}
@@ -298,6 +415,8 @@ export default function Tracker({ projectId }: { projectId: string }) {
       </aside>
 
       {openTask && <TaskCard key={openTask.id} task={openTask} onClose={() => setOpenTaskId(null)} />}
+
+      {celebrating && <Confetti onDone={endCelebration} />}
     </div>
   );
 }

@@ -1,0 +1,63 @@
+/* Design tokens: every color, font and shadow in the app lives here.
+   Page styles use these variables, so changing a value here changes it everywhere. */
+
+:root {
+  /* Base */
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-text: #1e1b2e;
+  --color-text-secondary: #55516a;
+  --color-border: #e6e4ee;
+
+  /* Primary: buttons, completed phases, checkboxes */
+  --color-primary: #b388eb; /* Bright Lavender */
+  --color-on-primary: #1e1b2e;
+
+  /* Progress fill on the current phase */
+  --color-progress-start: #f7aef8; /* Plum */
+  --color-progress-end: #fbdcfc;
+
+  /* Phases */
+  --color-locked: #e3e2ea;
+  --color-glow: #72ddf7; /* Sky Blue, around the selected phase */
+  --color-on-track: #22a55b;
+
+  /* Surfaces */
+  --color-bubble: #72ddf7; /* Sky Blue, user chat bubbles */
+  --color-on-bubble: #1e1b2e;
+  --color-nav-selected: #f7aef8;
+  --color-panel: #dedbe8; /* tracker task panel */
+  --color-preview: #f4f4ed; /* project card preview and prompt box */
+  --color-backdrop: rgb(30 27 46 / 0.35);
+
+  /* Tags */
+  --color-tag-text: #1e1b2e;
+  --color-tag-human-only: #8093f1;
+  --color-tag-human-then-ai: #f7aef8;
+  --color-tag-ai-can-help: #72ddf7;
+  --color-tag-other: #e3e2ea; /* "Added by you" */
+
+  /* Puff and avatar */
+  --color-puff-body: #b388eb;
+  --color-puff-sprout: #72ddf7;
+  --color-puff-cheek: #f7aef8;
+  --color-puff-line: #1e1b2e;
+  --color-puff-highlight: #ffffff;
+  --color-avatar: #fbdcfc;
+  --color-avatar-heart: #f7aef8;
+
+  /* Confetti when a project is complete */
+  --color-confetti-1: #b388eb;
+  --color-confetti-2: #f7aef8;
+  --color-confetti-3: #72ddf7;
+  --color-confetti-4: #8093f1;
+
+  /* Shadows */
+  --shadow-bubble: 4px 4px 0 #b388eb;
+  --shadow-new-button: 3px 3px 0 #1e1b2e;
+
+  /* Fonts (loaded in app/layout.tsx) */
+  --font-title: var(--font-young-serif), Georgia, serif;
+  --font-body: var(--font-figtree), Arial, Helvetica, sans-serif;
+  --font-prompt: var(--font-space-mono), ui-monospace, monospace;
+}

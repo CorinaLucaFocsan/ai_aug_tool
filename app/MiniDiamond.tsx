@@ -1,22 +1,20 @@
 import styles from "./page.module.css";
-import { TRIANGLES } from "./plan/DoubleDiamond";
+import { ProgressGradient, TRIANGLES, phaseFill } from "./plan/DoubleDiamond";
 
-// Small, label-free double diamond: unlocked phases white, locked phases hatched
-export default function MiniDiamond({ id, unlocked }: { id: string; unlocked: number }) {
-  const hatchId = `hatch-${id}`;
+// Small, label-free double diamond: completed phases lavender, current phase filled to its progress, locked phases gray
+export default function MiniDiamond({ id, unlocked, progress }: { id: string; unlocked: number; progress: number }) {
+  const gradientId = `progress-${id}`;
   return (
     <svg className={styles.miniDiamond} viewBox="-4 -4 880 444" aria-hidden="true">
       <defs>
-        <pattern id={hatchId} width="24" height="24" patternUnits="userSpaceOnUse">
-          <path d="M0,24 L24,0 M-4,4 L4,-4 M20,28 L28,20" className={styles.miniHatch} />
-        </pattern>
+        <ProgressGradient id={gradientId} progress={progress} />
       </defs>
       {TRIANGLES.map((points, i) => (
         <polygon
           key={i}
           points={points}
           className={styles.miniTriangle}
-          fill={i > unlocked ? `url(#${hatchId})` : "var(--surface)"}
+          fill={phaseFill(i, unlocked, progress, gradientId)}
         />
       ))}
     </svg>
