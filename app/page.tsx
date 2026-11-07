@@ -17,7 +17,7 @@ export default function Home() {
       <header className={styles.topBar}>
         <Link href="/" className={styles.logo}>
           <Puff size={30} />
-          Design Planner
+          Puff Planner
         </Link>
         {/* Placeholder only: there are no accounts yet */}
         <div className={styles.userPill}>

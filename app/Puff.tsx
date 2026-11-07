@@ -1,4 +1,4 @@
-// Puff, the Design Planner logo: a fuzzy lavender circle with a diamond sprout
+// Puff, the Puff Planner logo: a fuzzy lavender circle with a diamond sprout
 
 const BUMPS = 22;
 const STEP = (2 * Math.PI) / BUMPS;
@@ -17,7 +17,7 @@ body += " Z";
 
 type Props = {
   size: number;
-  // Leave out when Puff sits next to the text "Design Planner"
+  // Leave out when Puff sits next to the text "Puff Planner"
   label?: string;
 };
 

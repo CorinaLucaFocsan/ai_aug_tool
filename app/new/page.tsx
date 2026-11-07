@@ -125,7 +125,7 @@ export default function Home() {
         <header className={styles.header}>
           <div className={styles.titleRow}>
             <Puff size={40} />
-            <h1 className={styles.title}>Design Planner</h1>
+            <h1 className={styles.title}>Puff Planner</h1>
           </div>
           <p className={styles.instructions}>
             Paste your project brief to get started. I’ll ask a few questions, then build your plan.
@@ -137,7 +137,7 @@ export default function Home() {
         <header className={styles.chatHeader}>
           <Link href="/" className={styles.homeLink}>
             <Puff size={28} />
-            <h1 className={styles.chatTitle}>Design Planner</h1>
+            <h1 className={styles.chatTitle}>Puff Planner</h1>
           </Link>
         </header>
       )}

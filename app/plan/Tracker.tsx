@@ -206,7 +206,7 @@ export default function Tracker({ projectId }: { projectId: string }) {
             <ArrowLeftIcon size={24} />
           </Link>
           <Link href="/" className={styles.puffLink}>
-            <Puff size={36} label="Design Planner home" />
+            <Puff size={36} label="Puff Planner home" />
           </Link>
         </div>
 
